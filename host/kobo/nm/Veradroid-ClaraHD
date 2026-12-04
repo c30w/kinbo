@@ -1,0 +1,5 @@
+# NickelMenu entries for Veradroid-ClaraHD on Kobo Clara HD (N249).
+# Placed at /mnt/onboard/.adds/nm/Veradroid-ClaraHD — works standalone without KOReader.
+menu_item:main:Veradroid-ClaraHD (Android):cmd_spawn:/bin/sh /mnt/onboard/.adds/Veradroid-ClaraHD/boot/veradroid.sh home
+menu_item:main:Veradroid-ClaraHD 停止:cmd_spawn:/bin/sh /mnt/onboard/.adds/Veradroid-ClaraHD/boot/stop.sh
+menu_item:main:Veradroid-ClaraHD 检查更新:cmd_output:500:/bin/sh /mnt/onboard/.adds/Veradroid-ClaraHD/boot/lib/localupdate.sh install

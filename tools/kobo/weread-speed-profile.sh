@@ -1,0 +1,43 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Compile com.tencent.weread.eink with ART speed-profile using its recorded
+# hot-method profile (/data/misc/profiles/cur/0/com.tencent.weread.eink/primary.prof).
+# Keeps hot reading/rendering methods AOT-compiled while shrinking base.odex from
+# ~70 MB (full speed) to ~15-30 MB to save page cache on 512 MB RAM.
+# Zero modification to base.apk.
+set -eu
+
+VD=${VD:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
+SYS=$VD/sys
+PKG=com.tencent.weread.eink
+PROF=$SYS/data/misc/profiles/cur/0/$PKG/primary.prof
+REF_PROF=$SYS/data/misc/profiles/ref/$PKG/primary.prof
+
+# Flush any live in-memory ART JIT hot-method profile via SIGUSR1 before checking $PROF
+for wpid in $(ps | grep "com\.tencent\.weread\.eink" | grep -v grep | awk '{print $1}'); do
+    kill -USR1 "$wpid" 2>/dev/null || true
+done
+sleep 1
+
+[ -s "$PROF" ] || { echo "weread-speed-profile: no non-empty profile at $PROF" >&2; exit 2; }
+mkdir -p "$(dirname "$REF_PROF")" 2>/dev/null || true
+cp -f "$PROF" "$REF_PROF" 2>/dev/null || true
+chmod 644 "$PROF" "$REF_PROF" 2>/dev/null || true
+
+ODEX=
+for o in "$SYS"/data/app/"$PKG"-*/oat/arm/base.odex; do
+    [ -f "$o" ] && { ODEX=$o; break; }
+done
+[ -n "$ODEX" ] || { echo "weread-speed-profile: base.odex not found" >&2; exit 3; }
+
+echo "Profile: $(ls -lh "$PROF" | awk '{print $5, $NF}')"
+echo "Before:  $(ls -lh "$ODEX" | awk '{print $5}') filter=$(dd if="$ODEX" bs=4096 count=4 2>/dev/null | tr '\0' '\n' | sed -n '/^compiler-filter$/{n;p;q;}')"
+
+# Stop WeRead before recompiling so it never maps a half-written odex
+sh "$VD/boot/ashell.sh" "am force-stop $PKG" >/dev/null 2>&1 || true
+sleep 1
+
+# Single-threaded dex2oat to keep peak RSS low on 512 MB RAM
+sh "$VD/boot/ashell.sh" "setprop dalvik.vm.dex2oat-threads 1; setprop dalvik.vm.dex2oat-flags --no-watch-dog; cmd package compile -m speed-profile -f $PKG"
+
+echo "After:   $(ls -lh "$ODEX" | awk '{print $5}') filter=$(dd if="$ODEX" bs=4096 count=4 2>/dev/null | tr '\0' '\n' | sed -n '/^compiler-filter$/{n;p;q;}')"
