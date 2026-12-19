@@ -6,10 +6,11 @@
 
 Android 运行在独立的 `ext4` 系统镜像（`veradroid-sys.img`）与挂载命名空间容器（`busybox unshare -m`）内，**不刷机、不替换 Kobo 内核、不改动 Kobo 系统分区与原生书库**；退出后自动卸载镜像与 loop 设备，不影响 USB 传书，随时一键返回 Kobo 原生界面（Nickel）或 KOReader。
 
-- **当前仓库**：`c30w/kinbo`（Clara HD 移植分支 `feat/clara-hd-port`）
+- **当前仓库**：`c30w/kinbo`（已合入 `main` 分支，已发布实机完整包 Release [`v1.1.0-clarahd`](https://github.com/c30w/kinbo/releases/tag/v1.1.0-clarahd)）
 - **核心移植基线**：[`scokyfei/Veradroid-Libra2`](https://github.com/scokyfei/Veradroid-Libra2)
 - **参考项目**：[`xyc0677/veradroid`](https://github.com/xyc0677/veradroid)（原作者 `ajie`）、[`scokyfei/Koboweread`](https://github.com/scokyfei/Koboweread)、[`leechan/Veradroid-Libra-Color`](https://github.com/leechan/Veradroid-Libra-Color)
-- **开源协议**：GPL-3.0-or-later（见 [`LICENSE`](LICENSE)、[`NOTICE`](NOTICE)、[`THIRD_PARTY.md`](THIRD_PARTY.md)）；[`host/kobo/kmod/`](host/kobo/kmod/) 下的 Linux 内核模块遵循 GPL-2.0。
+- **交接与续研文档**：完整开发历程、改动清单、目录树、生产文件与后续优化路线见 [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md)（实机硬件记录见 [`docs/kobo-clara-hd-port.md`](docs/kobo-clara-hd-port.md)）
+- **开源协议**：GPL-3.0-or-later（见 [`LICENSE`](LICENSE)、[`NOTICE`](NOTICE)、[`THIRD_PARTY.md`](THIRD_PARTY.md)）；[`host/kobo/kmod/`](host/kobo/kmod/) 下的 Linux 内核模块及 [`tools/kmod/clarahd-src/`](tools/kmod/clarahd-src/) 源码遵循 GPL-2.0。
 
 > 本项目为社区开源项目，与 Rakuten Kobo、Google、腾讯或 Amazon 均无关联。仓库与安装包**不包含任何个人隐私数据、设备序列号、Wi-Fi 凭证或第三方闭源应用 APK**（如微信读书需由用户自行安装）。
 
